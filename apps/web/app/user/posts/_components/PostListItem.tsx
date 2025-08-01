@@ -1,0 +1,51 @@
+import { Post } from '@/lib/types/modelTypes'
+import { CheckIcon } from '@heroicons/react/20/solid'
+import Image from 'next/image'
+import PostActions from './PostActions'
+
+type Props = {
+  post: Post
+}
+
+const PostListItem = ({ post }: Props) => {
+  return (
+    <div className='grid grid-cols-8 m-2 rounded-md overflow-hidden border shadow hover:scale-[101%] transition text-center bg-white'>
+      { /* //? Column 1 */}
+      {/*//! Adding 'relative' class because 'fill' is absolute and without relative class on parent, it'll fill up the full view page.*/}
+      <div className='relative w-48 h-32'>
+        <Image src={post.thumbnail || "/no-image.png"} alt={post.title} fill />
+      </div>
+
+      { /* //? Column 2 & 3 */}
+      <div className='flex flex-col gap-2 col-span-2'>
+        <p className='text-lg line-clamp-1 px-2 text-slate-700'>{post.title}</p>
+        <p className='text-sm line-clamp-3 px-1 text-slate-500'>{post.content}</p>
+      </div>
+
+      { /* //? Column 4 */}
+      <p className='flex justify-center items-center'>
+        {new Date(post.createdAt).toLocaleDateString()}
+      </p>
+
+      { /* //? Column 5 */}
+      <div className='flex justify-center items-center'>
+        {post.published && <CheckIcon className='w-5' />}
+      </div>
+
+      { /* //? Column 6 */}
+      <div className='flex justify-center items-center'>
+        {post._count.likes}
+      </div>
+
+      { /* //? Column 7 */}
+      <div className='flex justify-center items-center'>
+        {post._count.comments}
+      </div>
+
+      { /* //? Column 8 goes inside */}
+      <PostActions postId={post.id} />
+    </div>
+  )
+}
+
+export default PostListItem

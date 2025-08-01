@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import Navbar from '@/components/navbar/navbar';
+import NavbarContainer from '@/components/navbar/NavbarContainer';
+import Providers from './providers';
+import { Toaster } from '@/components/ui/sonner';
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -24,7 +28,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <Providers>
+          <Toaster />
+          <NavbarContainer>
+            <Navbar />
+          </NavbarContainer>
+          {children}
+        </Providers>
       </body>
     </html>
   );

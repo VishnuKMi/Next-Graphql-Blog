@@ -123,6 +123,92 @@ yarn exec turbo link
 pnpm exec turbo link
 ```
 
+## Notes
+
+### Google OAuth Authentication Flow
+
+#### 1. **Initiation of Google OAuth Flow**
+- **Entry Point:** User clicks the "Sign In With Google" button on the sign-in page (`/auth/signin`).
+- **Frontend Action:** Button links to `${BACKEND_URL}/auth/google/login`, handled by the backend.
+
+#### 2. **Backend Authentication Handling**
+- **Route:** `GET /auth/google/login`
+- **Controller:** `AuthController.googleLogin()`
+- **Guard:** `GoogleAuthGuard` is applied, using Passport.js's Google OAuth 2.0 strategy.
+
+#### 3. **Google OAuth Process**
+- **Strategy:** `GoogleStrategy` configured with:
+  - Client ID and Secret (from environment variables)
+  - Callback URL
+  - Requested scopes: `email`, `profile`
+- **User Redirection:** Redirects user to Google’s OAuth consent screen.
+
+#### 4. **Google Callback**
+- **After Authentication:** Google redirects to `/auth/google/callback` with an authorization code.
+- **Route:** `GET /auth/google/callback`
+- **Guard:** `GoogleAuthGuard` processes the authorization code and exchanges it for user profile information.
+- **Validation:** The `validate()` method in `GoogleStrategy` is called with the user's profile.
+
+#### 5. **User Validation & Session Creation**
+- **Validation:** `validate()` method calls `authService.validateGoogleUser()` with profile data.
+- **User Handling:**
+  - If user exists → returns the user.
+  - If not → creates a new user in the database.
+- **Token Generation:** On success, controller calls `authService.login()` to generate a JWT token.
+
+#### 6. **Redirect to Frontend with Tokens**
+- **Redirection:** Backend redirects to frontend callback URL with query parameters:
+  - `userId`: User's ID
+  - `name`: User's display name
+  - `avatar`: User's profile picture URL
+  - `accessToken`: JWT token for API authentication
+
+#### 7. **Frontend Callback Handling**
+- **Route:** `/api/auth/google/callback/route.ts`
+- **Process:**
+  - Extracts tokens and user data from the URL.
+  - Verifies the access token with the backend.
+  - If valid, calls `createSession()` to establish a session.
+  - Redirects user to the home page (`/`).
+
+#### 8. **Session Management**
+- **Session Contains:**
+  - User ID
+  - Name
+  - Avatar URL
+  - Access token (for API requests)
+
+#### 9. **Protected Routes**
+- **Verification:** Routes are protected using `@UseGuards(JwtAuthGuard)`.
+- **Token Validation:** JWT token is verified on each request.
+
+---
+
+## 🔑 Key Components
+
+### Frontend
+- Sign-in page with Google button
+- Callback route for handling OAuth response
+
+### Backend
+- `AuthController`: Handles OAuth routes
+- `GoogleStrategy`: Implements Passport.js Google OAuth
+- `AuthService`: Manages user validation and token generation
+- `JwtAuthGuard`: Protects routes with JWT validation
+
+---
+
+## 🔒 Security Considerations
+- Uses **HTTPS** for all OAuth communications
+- JWT tokens for **stateless authentication**
+- Token verification before session creation
+- **Secure** session management
+
+---
+
+This flow follows the **OAuth 2.0 Authorization Code Flow**, a widely adopted and secure method for third-party authentication.
+
+
 ## Useful Links
 
 Learn more about the power of Turborepo:
